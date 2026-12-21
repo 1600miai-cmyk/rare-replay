@@ -1,0 +1,219 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Rare Replay" Width="430" Height="437" ResizeMode="NoResize"
+        WindowStyle="None" Background="Black" Foreground="White"
+        FontFamily="Helvetica Neue, Arial, Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#171717"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#171717"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="15,8"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Pill" Background="{TemplateBinding Background}" CornerRadius="16"
+                    Padding="{TemplateBinding Padding}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="Opacity" Value=".76"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="#808080"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Pill" Property="Opacity" Value=".44"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="InfoToggle" TargetType="ToggleButton">
+      <Setter Property="Width" Value="22"/>
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="Margin" Value="16,0,0,0"/>
+      <Setter Property="Background" Value="#1B1B1B"/>
+      <Setter Property="Foreground" Value="#C8C8C8"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="Circle" CornerRadius="11" Background="{TemplateBinding Background}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Circle" Property="Background" Value="#363636"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Circle" Property="Background" Value="#363636"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Circle" Property="Background" Value="White"/>
+                <Setter Property="Foreground" Value="Black"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="MenuButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="Foreground" Value="#111111"/>
+      <Setter Property="BorderBrush" Value="#C6C6C6"/>
+    </Style>
+    <Style x:Key="Caption" TargetType="Button">
+      <Setter Property="Width" Value="46"/>
+      <Setter Property="Height" Value="60"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="Margin" Value="0,1,0,0"/>
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="HitArea" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="HitArea" Property="Background" Value="#191919"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="HitArea" Property="Background" Value="#252525"/></Trigger>
+              <MultiTrigger>
+                <MultiTrigger.Conditions>
+                  <Condition Property="IsMouseOver" Value="True"/>
+                  <Condition Property="Tag" Value="Close"/>
+                </MultiTrigger.Conditions>
+                <Setter TargetName="HitArea" Property="Background" Value="#C42B1C"/>
+              </MultiTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="Width" Value="45"/>
+      <Setter Property="Height" Value="25"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="Track" Background="#DEDEDE" BorderBrush="#BDBDBD" BorderThickness="1" CornerRadius="13">
+              <Ellipse x:Name="Thumb" Fill="White" Width="17" Height="17" HorizontalAlignment="Left" Margin="3,0"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Track" Property="Background" Value="#171717"/>
+                <Setter TargetName="Track" Property="BorderBrush" Value="#171717"/>
+                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Opacity" Value=".78"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="#858585"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="ValuePill" TargetType="Border">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="#D6D6D6"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
+  </Window.Resources>
+  <Border Background="Black" BorderBrush="#292929" BorderThickness="1" CornerRadius="8">
+    <Grid Margin="16,0,16,12">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="62"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <DockPanel x:Name="TitleBar" Background="Transparent">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,-16,0">
+          <Button x:Name="MinimizeButton" Content="&#xE921;" Style="{StaticResource Caption}" ToolTip="Réduire" AutomationProperties.Name="Réduire"/>
+          <Button x:Name="CloseButton" Content="&#xE8BB;" Style="{StaticResource Caption}" ToolTip="Fermer (la protection continue)" AutomationProperties.Name="Fermer" Tag="Close"/>
+        </StackPanel>
+        <StackPanel x:Name="Brand" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0" HorizontalAlignment="Left">
+          <Ellipse Fill="White" Width="8" Height="8" Margin="0,0,9,0"/>
+          <TextBlock Text="Rare Replay" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+          <ToggleButton x:Name="InfoButton" Style="{StaticResource InfoToggle}" Content="i"
+                        ToolTip="À propos de Rare Replay" AutomationProperties.Name="À propos de Rare Replay"/>
+          <Popup Placement="Bottom" PlacementTarget="{Binding ElementName=Brand}" HorizontalOffset="-5" VerticalOffset="5"
+                 AllowsTransparency="True" StaysOpen="False"
+                 IsOpen="{Binding IsChecked, ElementName=InfoButton, Mode=TwoWay}">
+            <Border Background="White" BorderBrush="#E4E4E4" BorderThickness="1" CornerRadius="15"
+                    Width="300" Padding="13" TextElement.Foreground="#111111">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                  <TextBlock x:Name="VersionLabel" DockPanel.Dock="Right" FontSize="11" Foreground="#666666" VerticalAlignment="Center"/>
+                  <TextBlock Text="Rare Replay" FontWeight="Bold"/>
+                </DockPanel>
+                <TextBlock Foreground="#555555" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,11"
+                           Text="Garde l'Instant Replay NVIDIA allumé. Si NVIDIA ou une app le coupe, il est réactivé tout seul."/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <Button x:Name="CheckUpdates" Content="Vérifier les mises à jour" Padding="6,6"/>
+                  <Button x:Name="UninstallButton" Grid.Column="2" Content="Désinstaller" Padding="8,6"
+                          Background="#EEEEEE" BorderBrush="#EEEEEE" Foreground="#111111"/>
+                </Grid>
+                <TextBlock x:Name="UpdateMessage" Foreground="#555555" FontSize="11" TextWrapping="Wrap"
+                           Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </Border>
+          </Popup>
+        </StackPanel>
+      </DockPanel>
+      <Border Grid.Row="1" Background="#F1F1F1" CornerRadius="18" Padding="19,16" TextElement.Foreground="#111111">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="79"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,12">
+            <Button x:Name="PowerButton" Content="Mettre en pause" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+            <TextBlock Text="Replay" FontSize="29" FontWeight="Bold" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Border Grid.Row="1" CornerRadius="12" Background="#171717" Padding="13">
+            <DockPanel>
+              <Border DockPanel.Dock="Right" Background="#080808" BorderThickness="1" BorderBrush="#444444" CornerRadius="9"
+                      Width="89" Height="39" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Ellipse x:Name="StateDot" Fill="White" Width="8" Height="8" Margin="0,1,8,0" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="StateValue" Text="ON" Foreground="White" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,7,0">
+                <TextBlock x:Name="StatusHeading" Text="Instant Replay actif" Foreground="White" FontSize="13" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="Status" Text="Protégé" Foreground="#BBBBBB" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="36"/><RowDefinition Height="36"/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock Text="Lancer avec Windows" VerticalAlignment="Center" FontWeight="Bold"/>
+            <CheckBox x:Name="StartupBox" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Center"
+                      AutomationProperties.Name="Lancer avec Windows"/>
+            <TextBlock Grid.Row="1" Text="Raccourci NVIDIA" VerticalAlignment="Center" FontWeight="Bold"/>
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource ValuePill}" VerticalAlignment="Center">
+              <TextBlock x:Name="HotkeyValue" Text="Alt + Shift + F10" FontSize="12" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Grid.Row="2" Text="Réactivations" VerticalAlignment="Center" FontWeight="Bold"/>
+            <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource ValuePill}" VerticalAlignment="Center">
+              <TextBlock x:Name="CountValue" Text="Aucune" FontSize="12" VerticalAlignment="Center"/>
+            </Border>
+          </Grid>
+          <Button x:Name="EnableNowButton" Grid.Row="3" Margin="0,10,0,0" VerticalAlignment="Bottom" Style="{StaticResource MenuButton}"
+                  Content="Activer Instant Replay maintenant"/>
+        </Grid>
+      </Border>
+      <TextBlock x:Name="Hint" Grid.Row="2" Foreground="#B5B5B5" FontSize="11" Margin="4,12,4,0" TextWrapping="Wrap"
+                 Text="La protection tourne en arrière-plan sans fenêtre  ·  fermer ici ne l'arrête pas"/>
+    </Grid>
+  </Border>
+</Window>
