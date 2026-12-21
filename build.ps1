@@ -36,7 +36,8 @@ if (!(Get-Command cl.exe -ErrorAction SilentlyContinue)) {
     if (!(Test-Path -LiteralPath $vswhere)) { throw 'Visual Studio Build Tools (C++) are missing.' }
     $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
     if (!$vs) { throw 'The C++ tools of Visual Studio are missing.' }
-    cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+    # vcvars64 prints harmless notes to stderr; PowerShell 5.1 would turn them into errors.
+    cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul 2>&1 && set" | ForEach-Object {
         if ($_ -match '^([^=]+)=(.*)$') { Set-Item -LiteralPath "env:$($Matches[1])" -Value $Matches[2] }
     }
 }
