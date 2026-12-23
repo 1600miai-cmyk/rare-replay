@@ -107,8 +107,6 @@ static int ParseHotkey(const char *json, size_t len, BYTE keys[MAX_HOTKEY_KEYS])
     return count;
 }
 
-#ifndef GUARD_TEST
-
 /* ---------- State ---------- */
 
 static WCHAR g_logDir[MAX_PATH], g_logPath[MAX_PATH], g_oldLogPath[MAX_PATH];
@@ -332,7 +330,10 @@ static void Restore(void)
     if (ReadNewLines() == DVR_ON) return;                      /* NVIDIA restarted capture by itself */
 
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-        if (!IsOverlayRunning()) return;
+        if (!IsOverlayRunning()) {
+            if (g_retryNotBefore) g_retryNotBefore = GetTickCount64() + BACKOFF_MS;   /* or Run would retry at once, forever */
+            return;
+        }
         ReadNewLines();
         if (CurrentState() == DVR_ON) {
             g_state = DVR_ON;
@@ -491,5 +492,3 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR commandLine, i
     CloseHandle(mutex);
     return 0;
 }
-
-#endif /* GUARD_TEST */
