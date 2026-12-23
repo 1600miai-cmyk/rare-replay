@@ -128,49 +128,79 @@ namespace RareReplay
     /// </summary>
     sealed class CaptureLog
     {
-        static readonly string FilePath = Path.Combine(
+        public static readonly string NvidiaPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             @"NVIDIA Corporation\ShadowPlay\CaptureCore.log");
         static readonly byte[] Marker = System.Text.Encoding.ASCII.GetBytes("DVR Active = ");
         const long MaxScanBytes = 8L * 1024 * 1024;
+        readonly string path, oldPath;
         readonly byte[] buffer = new byte[64 * 1024];
         long offset;
-        bool startupScanned;
+        ulong fileId;
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct FileInformation
+        {
+            public uint Attributes;
+            public System.Runtime.InteropServices.ComTypes.FILETIME Created, Accessed, Written;
+            public uint Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow;
+        }
+
+        [DllImport("kernel32.dll")]
+        static extern bool GetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle file, out FileInformation information);
+
+        public CaptureLog(string path)
+        {
+            this.path = path;
+            oldPath = Path.ChangeExtension(path, ".old");
+        }
 
         public bool? DvrActive { get; private set; }
 
         public void Update()
         {
-            string oldPath = Path.ChangeExtension(FilePath, ".old");
-            if (!startupScanned)
+            if (IsAnotherFile())
             {
-                startupScanned = true;
-                long ignored = 0;
-                Apply(Scan(oldPath, ref ignored));
-            }
-            else if (CurrentLength() < offset)
-            {
-                // NVIDIA renamed the file being followed to CaptureCore.old: finish it there first.
-                Apply(Scan(oldPath, ref offset));
+                // First read, or NVIDIA renamed the log to CaptureCore.old: the latest state may only be there.
+                long start = 0;
+                Apply(Scan(oldPath, ref start));
                 offset = 0;
             }
-            Apply(Scan(FilePath, ref offset));
+            Apply(Scan(path, ref offset));
         }
 
         void Apply(bool? state) { if (state != null) DvrActive = state; }
 
-        static long CurrentLength()
+        // While the window is minimized the new log can outgrow the old one: its identity tells, not only its length.
+        bool IsAnotherFile()
         {
-            try { return new FileInfo(FilePath).Length; }
-            catch (IOException) { return long.MaxValue; }
+            try
+            {
+                using (var stream = Open(path))
+                {
+                    FileInformation information;
+                    GetFileInformationByHandle(stream.SafeFileHandle, out information);
+                    ulong id = ((ulong)information.IndexHigh << 32) | information.IndexLow;
+                    bool changed = id != fileId || stream.Length < offset;
+                    fileId = id;
+                    return changed;
+                }
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
         }
 
-        bool? Scan(string path, ref long position)
+        static FileStream Open(string file)
+        {
+            return new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1);
+        }
+
+        bool? Scan(string file, ref long position)
         {
             bool? last = null;
             try
             {
-                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1))
+                using (var stream = Open(file))
                 {
                     long length = stream.Length;
                     if (length < position) position = 0; // NVIDIA rotated the log

@@ -72,7 +72,7 @@ namespace RareReplay
 
         public readonly Window Window;
         readonly DispatcherTimer refreshTimer;
-        readonly CaptureLog capture = new CaptureLog();
+        readonly CaptureLog capture = new CaptureLog(CaptureLog.NvidiaPath);
         bool updatingStartupBox;
         Updates.Release availableUpdate;
 

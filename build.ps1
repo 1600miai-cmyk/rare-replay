@@ -1,5 +1,5 @@
 # Builds bin\RareReplay-Setup-<version>.exe: the native guard (MSVC), the window (.NET Framework) and
-# the NSIS installer. -Test runs the guard's parsing tests first.
+# the NSIS installer. -Test runs the tests of the guard and of the window first.
 #   .\build.ps1 -Test
 param(
     [switch]$Test,
@@ -62,6 +62,13 @@ Invoke-Checked 'Compiling the guard' {
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $refs = 'System.Xaml.dll', 'System.Web.Extensions.dll', 'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll', 'WPF\PresentationFramework.dll' |
     ForEach-Object { '/r:' + (Join-Path $framework $_) }
+if ($Test) {
+    Invoke-Checked 'Compiling the window tests' {
+        & "$framework\csc.exe" /nologo /codepage:65001 /warnaserror+ /platform:x64 /main:RareReplay.AppTest `
+            "/out:$obj\app_test.exe" $refs "$src\app\*.cs" "$root\tests\app_test.cs"
+    }
+    Invoke-Checked 'The window tests' { & "$obj\app_test.exe" }
+}
 Invoke-Checked 'Compiling the window' {
     & "$framework\csc.exe" /nologo /codepage:65001 /optimize+ /warnaserror+ /platform:x64 /target:winexe `
         "/out:$obj\RareReplay.exe" "/win32icon:$src\RareReplay.ico" "/win32manifest:$src\app\app.manifest" `

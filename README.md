@@ -42,4 +42,5 @@ Needs Visual Studio Build Tools (C++), the .NET Framework 4.8 compiler that ship
 | `src/guard/guard.c` | The background guard |
 | `src/app/` | The window, the updater (`Updates.cs`) and the version (`AssemblyInfo.cs`) |
 | `installer/app.nsi` | Installer and uninstaller |
-| `tests/guard_test.c` | Tests for the log and shortcut parsing |
+| `tests/guard_test.c` | Tests for the guard: log and shortcut parsing, retries |
+| `tests/app_test.cs` | Tests for the window: following the log, the shortcut, the update check |
